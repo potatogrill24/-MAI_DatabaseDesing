@@ -19,8 +19,7 @@ CREATE TABLE IF NOT EXISTS documents.projects (
 	)
 );
 
--- date — дата начала; duration_days — длительность задачи в днях.
--- Приоритет проекта наследуется его задачами; high — наивысший.
+-- date — дата начала; duration_days — длительность задачи в днях
 INSERT INTO documents.projects (project_id, document)
 VALUES
 	(
@@ -56,14 +55,13 @@ VALUES
 	)
 ON CONFLICT (project_id) DO NOTHING;
 
--- Доп. 1. Только завершенные проекты.
+-- 1. Только завершенные проекты
 SELECT project_id, document
 FROM documents.projects
 WHERE document ->> 'status' = 'completed'
 ORDER BY project_id;
 
--- Доп. 2. Длительность каждого проекта и общий итог.
--- Здесь длительность проекта — сумма длительностей его задач.
+-- 2. Суммарная длительность проектов
 WITH project_durations AS (
 	SELECT
 		p.project_id,
@@ -82,8 +80,7 @@ SELECT
 FROM project_durations
 ORDER BY project_id;
 
--- Доп. 3. Суммарная длительность задач с наивысшим приоритетом.
--- Отсутствующий приоритет проекта трактуется как normal.
+-- 3. Суммарная длительность задач с наивысшим приоритетом
 SELECT
 	coalesce(sum((t.task ->> 'duration_days')::integer), 0) AS high_priority_duration_days
 FROM documents.projects p

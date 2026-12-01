@@ -2,7 +2,7 @@
 
 BEGIN;
 
--- Поправка к сумме бронирования после изменения стоимости его перелетов.
+-- Функция для обновления total_amount
 CREATE OR REPLACE FUNCTION bookings.lab03_update_total_amount()
 RETURNS trigger
 LANGUAGE plpgsql
@@ -32,8 +32,6 @@ BEGIN
 		new_price := NEW.price;
 	END IF;
 
-	-- При UPDATE старый и новый билеты могут принадлежать разным бронированиям.
-	-- Для одного бронирования поправки объединяются в новую цену минус старую.
 	FOR change IN
 		SELECT
 			book_ref,
@@ -56,6 +54,7 @@ BEGIN
 END;
 $$;
 
+-- Создаем триггер для автоматического обновления total_amount
 CREATE OR REPLACE TRIGGER lab03_segments_total
 	AFTER INSERT OR UPDATE OR DELETE ON bookings.segments
 	FOR EACH ROW

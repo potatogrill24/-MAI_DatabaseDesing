@@ -1,7 +1,7 @@
 \set ON_ERROR_STOP on
 \pset pager off
 
--- Самостоятельная проверка триггера: рабочее ABC123 не изменяется.
+-- Самостоятельная проверка триггера: рабочее ABC123 не изменяется
 BEGIN ISOLATION LEVEL READ COMMITTED;
 
 INSERT INTO bookings.bookings (book_ref, book_date, total_amount)
@@ -21,7 +21,7 @@ VALUES
 	('9990000000002', 'F0A003', 'TEST 000002', 'TEST TWO', TRUE),
 	('9990000000003', 'F0A004', 'TEST 000003', 'TEST THREE', TRUE);
 
--- Для арифметики триггера подходит любой существующий рейс.
+-- Для арифметики триггера подходит любой существующий рейс
 INSERT INTO bookings.segments (ticket_no, flight_id, fare_conditions, price)
 SELECT t.ticket_no, f.flight_id, 'Economy', t.price
 FROM (
@@ -73,7 +73,7 @@ BEGIN
 END;
 $$;
 
--- Перенос сегмента на билет другого бронирования переносит и его стоимость.
+-- Перенос сегмента на билет другого бронирования переносит и его стоимость
 UPDATE bookings.segments
 SET ticket_no = '9990000000003'
 WHERE ticket_no = '9990000000001';
@@ -111,5 +111,5 @@ FROM bookings.bookings
 WHERE book_ref IN ('F0A003', 'F0A004')
 ORDER BY book_ref;
 
--- Отменяются и проверочные данные, и все изменения их сумм.
+-- Отменяются и проверочные данные, и все изменения их сумм
 ROLLBACK;

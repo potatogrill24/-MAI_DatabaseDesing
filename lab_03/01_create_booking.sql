@@ -5,7 +5,7 @@ BEGIN ISOLATION LEVEL READ COMMITTED;
 
 SHOW transaction_isolation;
 
--- Повторный запуск не должен удалять или перезаписывать существующее бронирование.
+-- Защита от повторого добавления бронирования и билетов
 DO $$
 BEGIN
 	IF EXISTS (SELECT FROM bookings.bookings WHERE book_ref = 'ABC123')
@@ -19,8 +19,7 @@ BEGIN
 END;
 $$;
 
--- Находим рейсы нужного маршрута в фактической версии дампа.
--- Вылет туда не раньше даты бронирования; обратный — после прибытия туда.
+-- Находим рейсы нужного маршрута, учитываем, что вылет туда не раньше даты бронирования; обратный — после прибытия туда.
 CREATE TEMP TABLE lab03_selected_flights ON COMMIT DROP AS
 SELECT
 	out_f.flight_id AS outbound_id,
@@ -58,7 +57,7 @@ $$;
 
 TABLE lab03_selected_flights;
 
--- Первоначальная сумма бронирования равна нулю.
+-- Первоначальная сумма бронирования равна нулю
 INSERT INTO bookings.bookings (book_ref, book_date, total_amount)
 VALUES ('ABC123', bookings.now(), 0);
 
@@ -66,7 +65,7 @@ SELECT book_ref, book_date, total_amount
 FROM bookings.bookings
 WHERE book_ref = 'ABC123';
 
--- В версии дампа 2025 поле outbound обязательно.
+-- Добавляем билеты в базу
 INSERT INTO bookings.tickets (
 	ticket_no,
 	book_ref,
@@ -78,7 +77,7 @@ VALUES
 	('9991234567890', 'ABC123', '1234 123456', 'IVAN PETROV', TRUE),
 	('9991234567891', 'ABC123', '4321 654321', 'PETR IVANOV', TRUE);
 
--- Два перелета первого пассажира: триггер увеличит сумму до 21000.
+-- Добавляем данные о двух перелетах для первого пассажира
 INSERT INTO bookings.segments (ticket_no, flight_id, fare_conditions, price)
 SELECT '9991234567890', outbound_id, 'Business', 12500
 FROM lab03_selected_flights
@@ -90,7 +89,7 @@ SELECT book_ref, total_amount
 FROM bookings.bookings
 WHERE book_ref = 'ABC123';
 
--- Два перелета второго пассажира: общая сумма станет 42000.
+-- Добавляем данные о двух перелетах для второго пассажира
 INSERT INTO bookings.segments (ticket_no, flight_id, fare_conditions, price)
 SELECT '9991234567891', outbound_id, 'Business', 12500
 FROM lab03_selected_flights
@@ -98,7 +97,7 @@ UNION ALL
 SELECT '9991234567891', inbound_id, 'Economy', 8500
 FROM lab03_selected_flights;
 
--- Независимая проверка результата триггера через сумму цен всех сегментов.
+-- Проверка результата работы триггера
 SELECT
 	b.book_ref,
 	b.total_amount,
@@ -123,5 +122,5 @@ BEGIN
 END;
 $$;
 
--- Сохраняем бронирование, оба билета и четыре перелета вместе.
+-- Сохраняем бронирование, оба билета и четыре перелета вместе
 COMMIT;

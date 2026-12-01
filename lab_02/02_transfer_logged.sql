@@ -11,7 +11,7 @@ CREATE TABLE IF NOT EXISTS bank.operation_log (
 	CHECK (account_from <> account_to)
 );
 
--- Модифицированная версия с тем же интерфейсом и кодами возврата.
+-- Модифицированная версия с тем же интерфейсом и кодами возврата
 CREATE OR REPLACE FUNCTION bank.trans(
 	p_id_from int,
 	p_id_to int,
@@ -33,7 +33,7 @@ BEGIN
 		RETURN -1;
 	END IF;
 
-	-- Блокируем оба счета в одинаковом порядке для переводов в обе стороны.
+	-- Блокируем оба счета в одинаковом порядке для переводов в обе стороны
 	PERFORM account_id
 	FROM bank.account
 	WHERE account_id IN (p_id_from, p_id_to)
@@ -50,7 +50,7 @@ BEGIN
 	FROM bank.account
 	WHERE account_id = p_id_from;
 
-	-- Сохраняем строгое условие со слайда: остаток должен быть больше нуля.
+	-- Сохраняем строгое условие со слайда: остаток должен быть больше нуля
 	IF m - p_val > 0 THEN
 		UPDATE bank.account
 		SET val = val - p_val

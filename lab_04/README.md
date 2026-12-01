@@ -1,5 +1,7 @@
 # Лабораторная работа 4
 
+Для подготовки к сдаче: [краткое объяснение простыми словами](EXPLANATION.md). В SQL-файлах этапы отмечены комментариями по пунктам задания.
+
 ## Формулировка задания
 
 1. Создать индекс по `passenger_name` и `passenger_id` таблицы `tickets`. Проверить, потребовался ли временный файл при построении индекса. Посмотреть план запроса всех мест в салонах в порядке кодов самолетов, оформленного как курсор. Уменьшить `cursor_tuple_fraction` в десять раз и объяснить изменение плана.
@@ -108,5 +110,7 @@ FROM bookings.bookings;
 | MAX после индекса | 0,104 мс |
 
 Это времена исполнения из `EXPLAIN ANALYZE` одного запуска; стоимость построения индексов и время планирования в таблицу не включены. Отдельно проверено, что оба индекса сохранились, а `cursor_tuple_fraction` вернулся к исходному значению.
+
+Сохраненные протоколы получены до добавления поясняющих комментариев. SQL-команды остались прежними, но номера строк в сообщениях LOG могут отличаться от текущих файлов.
 
 Документация PostgreSQL: [EXPLAIN и хеш-таблицы](https://www.postgresql.org/docs/18/using-explain.html), [параллельная агрегация](https://www.postgresql.org/docs/18/parallel-plans.html), [cursor_tuple_fraction](https://www.postgresql.org/docs/18/runtime-config-query.html#GUC-CURSOR-TUPLE-FRACTION), [log_temp_files](https://www.postgresql.org/docs/18/runtime-config-logging.html#GUC-LOG-TEMP-FILES).

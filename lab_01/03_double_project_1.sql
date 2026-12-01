@@ -1,8 +1,7 @@
 \set ON_ERROR_STOP on
 \pset pager off
 
--- 5. Каждое выполнение этого файла снова удваивает поставки проекта j1.
--- Изменения сохраняются через COMMIT.
+-- 5. Удвоение поставок проекта j1
 BEGIN;
 
 SELECT sum(qty) AS project_1_quantity_before

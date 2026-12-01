@@ -1,10 +1,11 @@
 \set ON_ERROR_STOP on
 \pset pager off
 
--- Условия эксперимента: версия сервера, настройки памяти и параллелизма.
+-- Подготовка к пунктам 1–3: фиксируем версию сервера и учебного дампа
 SELECT version() AS postgres_version;
 SELECT bookings.version() AS demo_version;
 
+-- Смотрим лимиты памяти, настройки параллелизма и исходную долю чтения курсора
 SELECT name, setting, unit
 FROM pg_settings
 WHERE name IN (
@@ -18,10 +19,13 @@ WHERE name IN (
 )
 ORDER BY name;
 
--- Актуализируем статистику, не меняя предметные данные.
+-- Собираем актуальную статистику, чтобы планировщик оценивал размер таблиц
+-- Это самостоятельная команда ANALYZE, а не выполнение запроса с EXPLAIN ANALYZE
 ANALYZE bookings.seats, bookings.tickets, bookings.flights,
 	bookings.boarding_passes, bookings.bookings;
 
+-- Проверяем оценки количества строк и размеры таблиц, используемых в заданиях
+-- estimated_rows — статистическая оценка, а не точный результат COUNT(*)
 SELECT
 	relname AS table_name,
 	reltuples::bigint AS estimated_rows,
@@ -36,7 +40,8 @@ WHERE oid IN (
 )
 ORDER BY relname;
 
--- Имеющиеся индексы могут повлиять на планы «до» и «после».
+-- Перед сравнением планов проверяем, какие индексы уже существуют
+-- При повторном запуске ранее созданный индекс может использоваться уже в плане «до»
 SELECT tablename, indexname, indexdef
 FROM pg_indexes
 WHERE schemaname = 'bookings'

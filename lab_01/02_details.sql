@@ -1,7 +1,7 @@
 \set ON_ERROR_STOP on
 \pset pager off
 
--- 4. Количество наименований красных и синих деталей в справочнике.
+-- 4. Количество наименований красных и синих деталей
 SELECT
 	color,
 	count(*) AS part_count
@@ -10,8 +10,7 @@ WHERE color IN ('Красный', 'Синий')
 GROUP BY color
 ORDER BY color;
 
--- 6. Проекты, для которых нет ни одной поставки красных деталей.
--- Внешнее соединение выполняется с множеством проектов с красными поставками.
+-- 6. Проекты, для которых нет ни одной поставки красных деталей
 SELECT
 	j.j_id,
 	j.jname
@@ -27,7 +26,7 @@ LEFT JOIN (
 WHERE red_projects.j_id IS NULL
 ORDER BY j.j_id;
 
--- 8. Число поставляемых единиц каждого цвета по поставщикам: INNER JOIN.
+-- 8. Число поставляемых единиц каждого цвета по поставщикам: INNER JOIN
 SELECT
 	s.s_id,
 	s.sname,
@@ -41,7 +40,7 @@ INNER JOIN details.p p
 GROUP BY s.s_id, s.sname, p.color
 ORDER BY s.s_id, p.color;
 
--- Тот же отчет с LEFT JOIN: сохраняет и поставщиков без поставок.
+-- Тот же отчет с LEFT JOIN: сохраняет и поставщиков без поставок
 SELECT
 	s.s_id,
 	s.sname,
@@ -55,7 +54,7 @@ LEFT JOIN details.p p
 GROUP BY s.s_id, s.sname, p.color
 ORDER BY s.s_id, p.color;
 
--- 10. Количество наименований деталей в заданных интервалах веса.
+-- 10. Количество наименований деталей в заданных интервалах веса
 WITH intervals AS (
 	SELECT lo, lo + 2 AS hi
 	FROM generate_series(12, 18, 2) AS bins(lo)
