@@ -1,3 +1,4 @@
+\set QUIET on
 \set ON_ERROR_STOP on
 \pset pager off
 \timing on
@@ -18,7 +19,7 @@ JOIN bookings.boarding_passes bp
 JOIN bookings.tickets t
 	ON t.ticket_no = bp.ticket_no;
 
--- 2.2. В предыдущем плане определяем способ соединения: например, Hash Join
+-- 2.2. В предыдущем плане определяем способ соединения
 \echo '2. Первые десять строк результата для просмотра'
 SELECT
 	f.flight_id,
@@ -44,7 +45,6 @@ JOIN bookings.boarding_passes bp
 JOIN bookings.tickets t
 	ON t.ticket_no = bp.ticket_no;
 
--- 2.4. Сравниваем этот план с подробной выборкой
 \echo '2. Дополнительно: количество мест без лишних соединений'
 EXPLAIN (ANALYZE, BUFFERS, SETTINGS, TIMING OFF)
 SELECT count(*) AS occupied_seats

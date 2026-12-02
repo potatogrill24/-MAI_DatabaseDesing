@@ -1,3 +1,4 @@
+\set QUIET on
 \set ON_ERROR_STOP on
 \pset pager off
 
@@ -20,12 +21,10 @@ WHERE name IN (
 ORDER BY name;
 
 -- Собираем актуальную статистику, чтобы планировщик оценивал размер таблиц
--- Это самостоятельная команда ANALYZE, а не выполнение запроса с EXPLAIN ANALYZE
 ANALYZE bookings.seats, bookings.tickets, bookings.flights,
 	bookings.boarding_passes, bookings.bookings;
 
 -- Проверяем оценки количества строк и размеры таблиц, используемых в заданиях
--- estimated_rows — статистическая оценка, а не точный результат COUNT(*)
 SELECT
 	relname AS table_name,
 	reltuples::bigint AS estimated_rows,
@@ -41,7 +40,6 @@ WHERE oid IN (
 ORDER BY relname;
 
 -- Перед сравнением планов проверяем, какие индексы уже существуют
--- При повторном запуске ранее созданный индекс может использоваться уже в плане «до»
 SELECT tablename, indexname, indexdef
 FROM pg_indexes
 WHERE schemaname = 'bookings'

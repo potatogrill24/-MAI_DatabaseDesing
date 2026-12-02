@@ -21,6 +21,7 @@ Time: 16580.150 ms (00:16.580)
 COMMIT
 Time: 254.806 ms
 BEGIN
+
 Time: 0.317 ms
 1. Исходный план запроса в виде курсора
  cursor_tuple_fraction 

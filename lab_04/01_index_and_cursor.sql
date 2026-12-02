@@ -1,8 +1,8 @@
+\set QUIET on
 \set ON_ERROR_STOP on
 \pset pager off
 \timing on
 
--- Подготовка к п. 1: открываем транзакцию для локальных настроек журналирования
 BEGIN;
 
 SELECT
@@ -26,11 +26,10 @@ SHOW maintenance_work_mem;
 CREATE INDEX IF NOT EXISTS lab04_tickets_name_id_idx
 	ON bookings.tickets (passenger_name, passenger_id);
 
--- 1.2. Ищем в выводе CREATE INDEX сообщения LOG: temporary file
 COMMIT;
 
 BEGIN;
--- 1.3. Смотрим исходную настройку и план всех мест в порядке кодов самолетов
+-- 1.2. Смотрим исходную настройку и план всех мест в порядке кодов самолетов
 \echo '1. Исходный план запроса в виде курсора'
 SHOW cursor_tuple_fraction;
 
@@ -40,7 +39,7 @@ DECLARE seats_initial CURSOR FOR
 	FROM bookings.seats
 	ORDER BY airplane_code;
 
--- 1.4. Уменьшаем текущий cursor_tuple_fraction ровно в десять раз
+-- 1.3. Уменьшаем текущий cursor_tuple_fraction ровно в десять раз
 \echo '1. Уменьшаем текущую долю в десять раз'
 SELECT set_config(
 	'cursor_tuple_fraction',
@@ -48,7 +47,7 @@ SELECT set_config(
 	TRUE
 );
 
--- 1.5. Повторяем тот же запрос и сравниваем узлы плана с исходными
+-- 1.4. Повторяем тот же запрос и сравниваем узлы плана с исходными
 EXPLAIN (COSTS, SETTINGS)
 DECLARE seats_reduced CURSOR FOR
 	SELECT *

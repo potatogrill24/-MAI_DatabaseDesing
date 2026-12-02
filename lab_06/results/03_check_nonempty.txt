@@ -1,0 +1,61 @@
+Pager usage is off.
+1. Исходный запрос: план и время
+                                                QUERY PLAN
+-----------------------------------------------------------------------------------------------------------
+ Gather (actual rows=1.00 loops=1)
+   Workers Planned: 2
+   Workers Launched: 2
+   ->  Parallel Hash Join (actual rows=0.33 loops=3)
+         Hash Cond: (t.ticket_no = tf.ticket_no)
+         ->  Parallel Seq Scan on tickets t (actual rows=991313.00 loops=3)
+         ->  Parallel Hash (actual rows=0.33 loops=3)
+               Buckets: 262144  Batches: 1  Memory Usage: 2080kB
+               ->  Hash Join (actual rows=0.33 loops=3)
+                     Hash Cond: (tf.flight_id = f.flight_id)
+                     ->  Parallel Seq Scan on segments tf (actual rows=139215.00 loops=3)
+                           Filter: (fare_conditions = 'Business'::text)
+                           Rows Removed by Filter: 1174535
+                     ->  Hash (actual rows=1.00 loops=3)
+                           Buckets: 8192  Batches: 1  Memory Usage: 65kB
+                           ->  Seq Scan on flights f (actual rows=1.00 loops=3)
+                                 Filter: (actual_departure > (scheduled_departure + '05:00:00'::interval))
+                                 Rows Removed by Filter: 21758
+ Planning Time: 0.480 ms
+ Execution Time: 162.564 ms
+(20 rows)
+
+Результат исходного запроса
+   ticket_no   | book_ref | passenger_id | passenger_name | outbound
+---------------+----------+--------------+----------------+----------
+ 9996000000001 | LAB006   | LAB06 P1     | TEST BUSINESS  | t
+(1 row)
+
+2. Оптимизированный запрос: план и время
+                                               QUERY PLAN
+--------------------------------------------------------------------------------------------------------
+ Nested Loop (actual rows=1.00 loops=1)
+   ->  Nested Loop (actual rows=1.00 loops=1)
+         ->  Bitmap Heap Scan on flights f (actual rows=1.00 loops=1)
+               Recheck Cond: ((actual_departure - scheduled_departure) > '05:00:00'::interval)
+               Heap Blocks: exact=1
+               ->  Bitmap Index Scan on lab06_flight_delay_idx (actual rows=1.00 loops=1)
+                     Index Cond: ((actual_departure - scheduled_departure) > '05:00:00'::interval)
+                     Index Searches: 1
+         ->  Index Only Scan using lab06_business_segments_idx on segments s (actual rows=1.00 loops=1)
+               Index Cond: (flight_id = f.flight_id)
+               Heap Fetches: 1
+               Index Searches: 1
+   ->  Index Scan using tickets_pkey on tickets t (actual rows=1.00 loops=1)
+         Index Cond: (ticket_no = s.ticket_no)
+         Index Searches: 1
+ Planning Time: 0.375 ms
+ Execution Time: 0.050 ms
+(17 rows)
+
+Результат оптимизированного запроса
+   ticket_no   | book_ref | passenger_id | passenger_name | outbound
+---------------+----------+--------------+----------------+----------
+ 9996000000001 | LAB006   | LAB06 P1     | TEST BUSINESS  | t
+(1 row)
+
+Тестовые данные отменены (ROLLBACK).

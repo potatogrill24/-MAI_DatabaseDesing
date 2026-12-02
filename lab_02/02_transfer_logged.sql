@@ -1,3 +1,4 @@
+\set QUIET on
 \set ON_ERROR_STOP on
 
 BEGIN;

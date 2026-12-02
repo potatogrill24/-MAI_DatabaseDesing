@@ -1,12 +1,28 @@
+Примечание: расчеты а) и г) дополнены по сохраненной оценке N = 2973949
+из results/00_index_and_statistics.txt; это не новый запуск на demo.
+Результаты б), в) и определение первичного ключа сохранены из прежнего запуска.
+
 Pager usage is off.
-  passenger_name  | table_rows | distinct_names | in_mcv | mcv_count | mcv_frequency_sum |      selectivity      | estimated_rows 
+а) Все билеты: S = 1, K = N * S
+ table_rows | selectivity | estimated_rows
+------------+-------------+----------------
+    2973949 |           1 |        2973949
+(1 row)
+
+б), в) Билеты по имени: S по MCV и числу разных имен, K = N * S
+  passenger_name  | table_rows | distinct_names | in_mcv | mcv_count | mcv_frequency_sum |      selectivity      | estimated_rows
 ------------------+------------+----------------+--------+-----------+-------------------+-----------------------+----------------
  ALEKSANDR IVANOV |    2973949 |         149303 | f      |        76 |       0.020033324 | 6.566952869538823e-06 |             20
  ANNA VASILEVA    |    2973949 |         149303 | f      |        76 |       0.020033324 | 6.566952869538823e-06 |             20
 (2 rows)
 
-   conname    |  constraint_definition  
+г) Билет 0005432000284: S = 1 / N, K = N * S = 1
+   ticket_no   | table_rows |      selectivity       | estimated_rows
+---------------+------------+------------------------+----------------
+ 0005432000284 |    2973949 | 3.3625324442349215e-07 |              1
+(1 row)
+
+   conname    |  constraint_definition
 --------------+-------------------------
  tickets_pkey | PRIMARY KEY (ticket_no)
 (1 row)
-

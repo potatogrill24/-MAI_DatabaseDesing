@@ -1,3 +1,4 @@
+\set QUIET on
 \set ON_ERROR_STOP on
 \pset pager off
 
@@ -96,6 +97,10 @@ FROM lab03_selected_flights
 UNION ALL
 SELECT '9991234567891', inbound_id, 'Economy', 8500
 FROM lab03_selected_flights;
+
+SELECT book_ref, total_amount
+FROM bookings.bookings
+WHERE book_ref = 'ABC123';
 
 -- Проверка результата работы триггера
 SELECT

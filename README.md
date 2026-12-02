@@ -61,7 +61,6 @@ psql -X -d lab02_bank -f lab_02/03_check.sql
 ```zsh
 psql -X -d demo -f lab_03/00_total_amount_trigger.sql
 psql -X -d demo -f lab_03/01_create_booking.sql
-psql -X -d demo -f lab_03/02_check.sql
 ```
 
 ### Лабораторная 4. Индексы, курсоры и планы запросов
@@ -83,12 +82,9 @@ psql -X -d demo -f lab_05/02_cardinality.sql
 
 ### Лабораторная 6. Оптимизация запроса
 
-Выполните `04_check_nonempty.sql` перед постоянным созданием индексов. Исходный запрос на дампе возвращает 0 строк. Проверочный сценарий показывает 3 строки на временных данных и откатывает изменения
-
 ```zsh
 psql -X -d demo -f lab_06/00_original.sql
-psql -X -d demo -f lab_06/04_check_nonempty.sql
 psql -X -d demo -f lab_06/01_indexes.sql
 psql -X -d demo -f lab_06/02_optimized.sql
-psql -X -d demo -f lab_06/03_check.sql
+psql -X -d demo -f lab_06/03_check_nonempty.sql
 ```

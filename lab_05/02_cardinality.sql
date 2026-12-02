@@ -1,7 +1,29 @@
+\set QUIET on
 \set ON_ERROR_STOP on
 \pset pager off
 
--- Иллюстрация расчета селективности равенства по статистике имени пассажира.
+-- Кардинальность — число строк результата, селективность — их доля в таблице.
+-- Здесь считаются оценки по статистике, а не фактические количества COUNT(*).
+
+-- а) 
+\echo 'а) Все билеты: S = 1, K = N * S'
+WITH stats AS (
+	SELECT reltuples::double precision AS table_rows
+	FROM pg_class
+	WHERE oid = 'bookings.tickets'::regclass
+),
+estimates AS (
+	SELECT table_rows, 1::double precision AS selectivity
+	FROM stats
+)
+SELECT
+	table_rows,
+	selectivity,
+	round((table_rows * selectivity)::numeric) AS estimated_rows
+FROM estimates;
+
+-- б), в) Расчет селективности равенства по статистике имени пассажира
+\echo 'б), в) Билеты по имени: S по MCV и числу разных имен, K = N * S'
 WITH stats AS (
 	SELECT
 		c.reltuples::double precision AS table_rows,
@@ -71,7 +93,27 @@ SELECT
 FROM estimates
 ORDER BY passenger_name;
 
--- Для пункта г) важна уникальность ticket_no: подходящих строк не больше одной.
+-- г)
+\echo 'г) Билет 0005432000284: S = 1 / N, K = N * S = 1'
+WITH stats AS (
+	SELECT reltuples::double precision AS table_rows
+	FROM pg_class
+	WHERE oid = 'bookings.tickets'::regclass
+),
+estimates AS (
+	SELECT
+		table_rows,
+		1::double precision / nullif(table_rows, 0) AS selectivity
+	FROM stats
+)
+SELECT
+	'0005432000284'::text AS ticket_no,
+	table_rows,
+	selectivity,
+	round((table_rows * selectivity)::numeric) AS estimated_rows
+FROM estimates;
+
+-- Подтверждение первичного ключа, на котором основан расчет пункта г).
 SELECT conname, pg_get_constraintdef(oid) AS constraint_definition
 FROM pg_constraint
 WHERE conrelid = 'bookings.tickets'::regclass
